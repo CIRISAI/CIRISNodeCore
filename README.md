@@ -1,5 +1,36 @@
 # `ciris-node-core`
 
+> ## Status, 2026-12-22: specification only
+>
+> **This repository is a specification and a record. Its code is superseded: it is
+> not built, and nothing links it.** The parts of it that are still wanted are being
+> rebuilt in CIRISServer, on the Kernel and Persist. The tracker is
+> [CIRISServer#1075](https://github.com/CIRISAI/CIRISServer/issues/1075).
+>
+> **Why.** `main` pins persist v4.4.0, edge v1.3.2 and verify v4.11.0, and the crate
+> is built on Persist's `cirisnode` feature (`NodeCoreService`, `NodeCoreDispatch`).
+> Persist deleted that feature in 63.0.0 (2026-12-14). The rest of the family is on
+> persist 63 and edge 47, so the crate cannot link against today's substrate, and
+> bringing it forward would be a port of every line.
+>
+> **Where each part went.**
+>
+> | Part of this crate | Where it lives now |
+> |---|---|
+> | Trust depth and the trust hierarchy (`trust_depth.rs`, `trust.rs`) | The Kernel's trust walk, with a depth on each acceptance edge. |
+> | Moderation, slashing, reconsideration and takedown payloads | Persist's moderation and takedown doors; the server's part is CIRISServer#1035. |
+> | Serving agent files (`serving.rs`) | The server's build registry and blob plane. |
+> | Envelope signing, wire wrappers, the cohabitation bootstrap, the Python client | Replaced by edition 2 statements; the server is the host. |
+> | Content builders and ingest (`ingest.rs`) | Not carried as code. The list of content kinds remains a useful specification. |
+> | Feeds (`compose.rs`) | Rebuilt in the server. A feed is now a fold over the items of the rooms a reader reads, weighted by the reader's own rows (Constitution CC 3.3 and CC 4.4.3.13). |
+> | Contributions, votes, the weighted aggregate and promotion | Rebuilt in the server, on Persist rows and a Kernel model. |
+> | Credits and expertise ledgers | Rebuilt in the server with the item above. |
+> | Deferral routing by expertise diversity, and locality-aware quorum sizing | Rebuilt in the server. Still wanted. |
+>
+> The mission, the schema and the FSDs below stay as written: they are the
+> specification the rebuild reads, and the history of how the design was reached.
+> Where they describe the crate as the implementation, read "the server".
+
 The federation-consensus layer for the CIRIS network. Eleven primitives
 covering identity, weighted voting, contribution-driven calibration,
 truth-grounding via signed evidence, slashing, and reconsideration.
